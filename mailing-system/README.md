@@ -4,6 +4,12 @@ Interne webapp waarmee een medewerker de klantnaam, het e-mailadres en het fiets
 
 De medewerker controleert de mail en klikt zelf op **Verzenden**. Er worden geen SMTP-, Microsoft Graph- of mailboxgegevens gebruikt.
 
+## Stromer-opvolging
+
+Open **Klantcommunicatie → Stromer-opvolging** om een persoonlijke mail te maken voor een ST2- of ST3-aanvraag. Plak de antwoorden uit het leadformulier of vul de voornaam, het e-mailadres, de modelkeuze en de koop- of leasevoorkeur in. Voeg een bekende framemaat of nagekeken winkelvoorraad toe als die beschikbaar is.
+
+Kies **Maak concept**, pas het onderwerp of de tekst aan en kopieer de mailtekst of download het Outlook-concept (.eml). De medewerker verstuurt de mail vanuit de eigen mailomgeving.
+
 ## Vereisten
 
 - PHP 8.1 of hoger

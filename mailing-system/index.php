@@ -31,16 +31,7 @@ $message = $_GET['message'] ?? '';
     </nav>
 </header>
 
-<nav class="topbar-systems" aria-label="Kies mailsysteem" style="width:min(1120px,calc(100% - 32px));margin:12px auto 0;justify-content:center;">
-    <a class="topbar-system system-bike active" href="index.php" aria-current="page">
-        <span class="system-icon" aria-hidden="true">🚲</span>
-        <span class="system-copy"><strong>Nieuwe fiets</strong><small>Afhaling met afspraak</small></span>
-    </a>
-    <a class="topbar-system system-collect" href="collect-go.php">
-        <span class="system-icon" aria-hidden="true">📦</span>
-        <span class="system-copy"><strong>Collect & Go</strong><small>Product ophalen zonder afspraak</small></span>
-    </a>
-</nav>
+<?php require __DIR__ . '/src/mail-navigation.php'; ?>
 
 <main class="app-shell">
     <section class="panel intro-panel">
