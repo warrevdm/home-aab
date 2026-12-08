@@ -98,7 +98,7 @@ $firstName = trim(explode(' ', trim((string) $user['name']))[0] ?? 'collega');
         <a class="app-card app-card--dark" href="/mailing-system/">
             <span class="app-icon" aria-hidden="true">✉</span>
             <span class="app-number">02</span>
-            <span class="app-copy"><strong>Klantcommunicatie</strong><small>Afhaalmails en communicatie-overzicht</small></span>
+            <span class="app-copy"><strong>Klantcommunicatie</strong><small>Afhaalmails, Stromer-opvolging en communicatie-overzicht</small></span>
             <span class="app-action">Open systeem <b>→</b></span>
         </a>
 
