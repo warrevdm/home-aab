@@ -5,8 +5,6 @@ declare(strict_types=1);
 require __DIR__ . '/src/auth.php';
 require __DIR__ . '/src/mail-template.php';
 
-$currentUser = authRequireLogin();
-
 function redirectWithMessage(string $status, string $message): never
 {
     $mailType = (string) ($_POST['mail_type'] ?? 'bike');
@@ -109,7 +107,17 @@ function getInlineLogoAttachment(): ?array
     ];
 }
 
-function sendViaGraph(string $accessToken, string $email, string $subject, string $htmlBody): array
+function graphConfigurationError(): ?string
+{
+    foreach (['MS_TENANT_ID','MS_CLIENT_ID','MS_CLIENT_SECRET','MS_GRAPH_BASE_URL','MS_GRAPH_SCOPE','MAIL_FROM_ADDRESS','MAIL_REPLY_TO'] as $constant) {
+        if (!defined($constant) || trim((string) constant($constant)) === '' || str_contains((string) constant($constant), 'VUL_HIER')) {
+            return 'De Microsoft Graph-configuratie is nog niet volledig ingesteld in src/config.php.';
+        }
+    }
+    return function_exists('curl_init') ? null : 'De cURL-extensie voor Microsoft 365 is niet beschikbaar.';
+}
+
+function sendViaGraph(string $accessToken, string $email, string $subject, string $htmlBody, ?array $attachments = null): array
 {
     $endpoint = rtrim(MS_GRAPH_BASE_URL, '/') . '/users/' . rawurlencode(MAIL_FROM_ADDRESS) . '/sendMail';
     $message = [
@@ -119,8 +127,11 @@ function sendViaGraph(string $accessToken, string $email, string $subject, strin
         'replyTo' => [['emailAddress' => ['address' => MAIL_REPLY_TO]]],
     ];
 
-    $logoAttachment = getInlineLogoAttachment();
-    if ($logoAttachment !== null) $message['attachments'] = [$logoAttachment];
+    if ($attachments === null) {
+        $logoAttachment = getInlineLogoAttachment();
+        $attachments = $logoAttachment === null ? [] : [$logoAttachment];
+    }
+    if ($attachments) $message['attachments'] = $attachments;
 
     $payload = ['message' => $message, 'saveToSentItems' => true];
     $curl = curl_init($endpoint);
@@ -137,13 +148,19 @@ function sendViaGraph(string $accessToken, string $email, string $subject, strin
     $httpStatus = (int) curl_getinfo($curl, CURLINFO_HTTP_CODE);
     curl_close($curl);
 
-    if ($response === false) return [false, 'Netwerkfout bij Microsoft Graph: ' . $curlError];
-    if ($httpStatus === 202) return [true, ''];
+    if ($response === false) return [false, 'Netwerkfout bij Microsoft Graph: ' . $curlError, true];
+    if ($httpStatus === 202) return [true, '', false];
     $data = json_decode((string) $response, true);
     $detail = is_array($data) ? (string) ($data['error']['message'] ?? 'Onbekende Microsoft Graph-fout') : 'Ongeldig antwoord van Microsoft Graph';
-    return [false, 'Microsoft Graph-fout (' . $httpStatus . '): ' . mb_substr($detail, 0, 300)];
+    return [false, 'Microsoft Graph-fout (' . $httpStatus . '): ' . mb_substr($detail, 0, 300), $httpStatus >= 500 || $httpStatus === 408];
 }
 
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['mail_type'] ?? '') === 'stromer') {
+    require __DIR__ . '/src/stromer-mail.php';
+    sendStromerMail();
+}
+
+$currentUser = authRequireLogin();
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') redirectWithMessage('error', 'Ongeldige aanvraag.');
 if (!authVerifyCsrf($_POST['csrf_token'] ?? null)) redirectWithMessage('error', 'De sessie is verlopen. Herlaad de pagina en probeer opnieuw.');
 
@@ -185,12 +202,10 @@ if (!defined('INTERNAL_SEND_ENABLED') || INTERNAL_SEND_ENABLED !== true) {
     redirectWithMessage('error', $error);
 }
 
-foreach (['MS_TENANT_ID','MS_CLIENT_ID','MS_CLIENT_SECRET','MS_GRAPH_BASE_URL','MS_GRAPH_SCOPE','MAIL_FROM_ADDRESS','MAIL_REPLY_TO'] as $constant) {
-    if (!defined($constant) || trim((string) constant($constant)) === '' || str_contains((string) constant($constant), 'VUL_HIER')) {
-        $error = 'De Microsoft Graph-configuratie is nog niet volledig ingesteld in src/config.php.';
-        authLogMail((int) $currentUser['id'], $name, $email, $item, $pickupNote, $subject, 'graph', 'failed', $error);
-        redirectWithMessage('error', $error);
-    }
+$configError = graphConfigurationError();
+if ($configError !== null) {
+    authLogMail((int) $currentUser['id'], $name, $email, $item, $pickupNote, $subject, 'graph', 'failed', $configError);
+    redirectWithMessage('error', $configError);
 }
 
 [$tokenOk, $tokenResult] = requestGraphToken();
