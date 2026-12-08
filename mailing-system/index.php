@@ -31,7 +31,7 @@ $message = $_GET['message'] ?? '';
     </nav>
 </header>
 
-<nav class="topbar-systems" aria-label="Kies mailsysteem" style="width:min(1120px,calc(100% - 32px));margin:12px auto 0;justify-content:center;">
+<nav class="topbar-systems" aria-label="Kies mailsysteem" style="width:min(1120px,calc(100% - 32px));margin:12px auto 0;justify-content:center;flex-wrap:wrap;">
     <a class="topbar-system system-bike active" href="index.php" aria-current="page">
         <span class="system-icon" aria-hidden="true">🚲</span>
         <span class="system-copy"><strong>Nieuwe fiets</strong><small>Afhaling met afspraak</small></span>
@@ -39,6 +39,10 @@ $message = $_GET['message'] ?? '';
     <a class="topbar-system system-collect" href="collect-go.php">
         <span class="system-icon" aria-hidden="true">📦</span>
         <span class="system-copy"><strong>Collect & Go</strong><small>Product ophalen zonder afspraak</small></span>
+    </a>
+    <a class="topbar-system system-bike" href="stromer-actie.php">
+        <span class="system-icon" aria-hidden="true">✉</span>
+        <span class="system-copy"><strong>Stromer-actie</strong><small>Persoonlijke opvolgmail</small></span>
     </a>
 </nav>
 

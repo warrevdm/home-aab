@@ -51,8 +51,9 @@ function formatDashboardDate(string $value): string
     }
 }
 
-function dashboardMailType(string $subject): string
+function dashboardMailType(string $subject, string $note, string $item): string
 {
+    if (str_starts_with($item, 'Stromer ') && in_array($note, ['Stromer-actie · Particulier', 'Stromer-actie · Leasing'], true)) return 'Stromer-actie';
     return str_contains(mb_strtolower($subject), 'bestelling') ? 'Collect & Go' : 'Nieuwe fiets';
 }
 ?>
@@ -79,7 +80,7 @@ function dashboardMailType(string $subject): string
     </nav>
 </header>
 
-<nav class="topbar-systems" aria-label="Mailingsystemen" style="width:min(1120px,calc(100% - 32px));margin:12px auto 0;justify-content:center;">
+<nav class="topbar-systems" aria-label="Mailingsystemen" style="width:min(1120px,calc(100% - 32px));margin:12px auto 0;justify-content:center;flex-wrap:wrap;">
     <a class="topbar-system system-bike" href="index.php">
         <span class="system-icon" aria-hidden="true">🚲</span>
         <span class="system-copy"><strong>Nieuwe fiets</strong><small>Afhaling met afspraak</small></span>
@@ -87,6 +88,10 @@ function dashboardMailType(string $subject): string
     <a class="topbar-system system-collect" href="collect-go.php">
         <span class="system-icon" aria-hidden="true">📦</span>
         <span class="system-copy"><strong>Collect & Go</strong><small>Product ophalen zonder afspraak</small></span>
+    </a>
+    <a class="topbar-system system-bike" href="stromer-actie.php">
+        <span class="system-icon" aria-hidden="true">✉</span>
+        <span class="system-copy"><strong>Stromer-actie</strong><small>Persoonlijke opvolgmail</small></span>
     </a>
 </nav>
 
@@ -130,11 +135,12 @@ function dashboardMailType(string $subject): string
                     </thead>
                     <tbody>
                     <?php foreach ($mails as $mail): ?>
+                        <?php $type = dashboardMailType((string) $mail['subject'], (string) $mail['pickup_note'], (string) $mail['bike_type']); ?>
                         <tr>
                             <td><?= h(formatDashboardDate((string) $mail['created_at'])) ?></td>
                             <td><strong><?= h((string) $mail['customer_name']) ?></strong><small><?= h((string) $mail['customer_email']) ?></small></td>
                             <td><?= h((string) $mail['bike_type']) ?></td>
-                            <td><span class="communication-type <?= dashboardMailType((string) $mail['subject']) === 'Collect & Go' ? 'collect' : 'bike' ?>"><?= h(dashboardMailType((string) $mail['subject'])) ?></span></td>
+                            <td><span class="communication-type <?= $type === 'Collect & Go' ? 'collect' : 'bike' ?>"><?= h($type) ?></span></td>
                             <td><?= h((string) $mail['sender_name']) ?></td>
                             <td>
                                 <?php if (trim((string) $mail['pickup_note']) !== ''): ?>
